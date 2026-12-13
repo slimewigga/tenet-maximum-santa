@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Тайный Санта — Автосалон «Максимум» × TENET (Руставели, 53)</title>
+    <meta
+      name="description"
+      content="Новогодний Тайный Санта для отдела продаж TENET в автосалоне «Максимум», ул. Руставели, 53."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <div class="garland-bar" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-lockup">
+          <div class="brand-badge maximum-badge" aria-label="Автосалон Максимум">
+            <svg class="brand-svg" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="8" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <path d="M9 25V11l9 8 9-8v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="brand-text">
+              <span class="brand-name">МАКСИМУМ</span>
+              <span class="brand-sub">Руставели, 53</span>
+            </div>
+          </div>
+
+          <span class="brand-divider" aria-hidden="true">×</span>
+
+          <div class="brand-badge tenet-badge" aria-label="TENET">
+            <svg class="tenet-wordmark" viewBox="0 0 132 24" width="110" height="20" role="img" aria-label="TENET">
+              <!-- T -->
+              <path d="M2 4h20v3.2h-8.3V20h-3.4V7.2H2V4z" fill="currentColor" />
+              <!-- E -->
+              <path d="M28 4h18v3.2H31.4v3.2h12.2v3.1H31.4v3.3H46V20H28V4z" fill="currentColor" />
+              <!-- N -->
+              <path d="M53 20V4h3.5l11 10.7V4h3.4v16h-3.4L56.4 9.2V20H53z" fill="currentColor" />
+              <!-- E -->
+              <path d="M78 4h18v3.2H81.4v3.2h12.2v3.1H81.4v3.3H96V20H78V4z" fill="currentColor" />
+              <!-- T -->
+              <path d="M102 4h20v3.2h-8.3V20h-3.4V7.2H102V4z" fill="currentColor" />
+            </svg>
+            <span class="brand-sub">Отдел продаж</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div id="user-pill" class="user-pill hidden">
+            <span class="user-pill-dot" aria-hidden="true"></span>
+            <span id="user-pill-name"></span>
+            <button id="btn-logout" class="btn btn-ghost btn-sm" type="button">Выйти</button>
+          </div>
+          <button id="btn-open-admin" class="btn btn-gold-outline btn-sm" type="button">
+            <span aria-hidden="true">🛡️</span> Организатор
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- HERO SECTION -->
+      <section class="hero-card" aria-labelledby="event-title">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="hero-kicker">
+              <span class="status-pill" id="event-status-pill">Загрузка...</span>
+              <span class="dealership-tag">СПб • Автосалон «Максимум», Руставели, 53</span>
+            </div>
+            <h1 id="event-title" class="hero-title">Тайный Санта — Отдел продаж TENET</h1>
+            <p id="event-notes" class="hero-notes">
+              Подарки оставляем под новогодней ёлкой в шоу-руме TENET.
+            </p>
+          </div>
+
+          <div class="hero-ornament" aria-hidden="true">
+            <div class="ornament-ring">
+              <span class="ornament-icon">🎄</span>
+              <span class="ornament-year">2027</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-tile">
+            <span class="meta-label">Ориентир бюджета</span>
+            <strong id="meta-budget" class="meta-value">—</strong>
+          </div>
+          <div class="meta-tile">
+            <span class="meta-label">Обмен подарками</span>
+            <strong id="meta-date" class="meta-value">—</strong>
+          </div>
+          <div class="meta-tile">
+            <span class="meta-label">Коллег в игре</span>
+            <strong id="meta-count" class="meta-value">0</strong>
+          </div>
+          <div class="meta-tile">
+            <span class="meta-label" id="meta-progress-label">Вишлисты готовы</span>
+            <strong id="meta-progress" class="meta-value">0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <button id="btn-copy-link" class="btn btn-secondary btn-sm" type="button">
+            🔗 Скопировать ссылку для коллег
+          </button>
+          <a href="https://tenet.ru/" target="_blank" rel="noopener noreferrer" class="tenet-link">
+            Сайт бренда TENET ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- AUTH VIEW (WHEN NOT LOGGED IN) -->
+      <section id="auth-section" class="card auth-card" aria-label="Вход и регистрация">
+        <div class="tabs-bar" role="tablist">
+          <button
+            id="tab-register"
+            class="tab-btn active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+          >
+            ✨ Участвовать (Регистрация)
+          </button>
+          <button
+            id="tab-login"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            🔑 Войти по PIN-коду
+          </button>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" class="form-grid" novalidate>
+          <div id="registration-closed-banner" class="alert alert-warning hidden">
+            <strong>Жеребьёвка уже проведена!</strong> Новая регистрация закрыта. Если вы уже
+            участвуете, переключитесь на вкладку «Войти по PIN-коду».
+          </div>
+
+          <div id="register-fields" class="form-fields">
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="reg-name">Имя и фамилия <span class="req">*</span></label>
+                <input
+                  id="reg-name"
+                  name="name"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Например: Алексей Смирнов"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="reg-pin">Личный PIN-код (4–8 цифр) <span class="req">*</span></label>
+                <input
+                  id="reg-pin"
+                  name="pin"
+                  type="password"
+                  inputmode="numeric"
+                  pattern="[0-9]{4,8}"
+                  maxlength="8"
+                  placeholder="Например: 4521"
+                  required
+                />
+                <small class="hint">Нужен, чтобы коллеги не подсмотрели вашего подопечного.</small>
+              </div>
+            </div>
+
+            <div id="reg-invite-wrap" class="field hidden">
+              <label for="reg-invite">Код приглашения салона <span class="req">*</span></label>
+              <input
+                id="reg-invite"
+                name="inviteCode"
+                type="text"
+                maxlength="30"
+                placeholder="Спросите код у организатора"
+              />
+            </div>
+
+            <div class="field">
+              <label for="reg-wishlist">Вишлист — что хотелось бы получить</label>
+              <textarea
+                id="reg-wishlist"
+                name="wishlist"
+                rows="3"
+                maxlength="1000"
+                placeholder="Например: вкусный кофе/чай, термос в машину, сертификат, стильные аксессуары, что-то с юмором про автопродажи..."
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <label for="reg-antiwishlist">Что точно НЕ дарить / аллергии</label>
+              <textarea
+                id="reg-antiwishlist"
+                name="antiWishlist"
+                rows="2"
+                maxlength="600"
+                placeholder="Например: без алкоголя, без сладкого, не люблю сувенирные кружки..."
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                🎅 Зарегистрироваться в Тайном Санте
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" class="form-grid hidden" novalidate>
+          <div class="field-row two-col">
+            <div class="field">
+              <label for="login-participant">Ваше имя</label>
+              <select id="login-participant" name="participantId" required></select>
+            </div>
+            <div class="field">
+              <label for="login-pin">Ваш PIN-код</label>
+              <input
+                id="login-pin"
+                name="pin"
+                type="password"
+                inputmode="numeric"
+                maxlength="8"
+                placeholder="Введите ваш PIN"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Войти в личный кабинет</button>
+          </div>
+          <p class="hint">Забыли PIN? Организатор может сбросить его на временный в панели организатора.</p>
+        </form>
+      </section>
+
+      <!-- LOGGED IN CABINET -->
+      <section id="cabinet-section" class="cabinet-wrap hidden" aria-label="Личный кабинет участника">
+        <div class="cabinet-tabs" role="tablist">
+          <button id="cab-tab-recipient" class="cab-tab active" type="button" role="tab">
+            🎁 Кому я дарю
+          </button>
+          <button id="cab-tab-santa" class="cab-tab" type="button" role="tab">
+            🎅 Мой подарок и Санта
+          </button>
+          <button id="cab-tab-profile" class="cab-tab" type="button" role="tab">
+            🔐 Смена PIN
+          </button>
+        </div>
+
+        <!-- TAB 1: MY RECIPIENT (WHO I GIFT TO) -->
+        <div id="panel-recipient" class="cab-panel">
+          <div id="waiting-draw-box" class="card waiting-card hidden">
+            <div class="waiting-icon" aria-hidden="true">🎄</div>
+            <h2>Вы успешно в игре!</h2>
+            <p>
+              Сейчас коллеги регистрируются и заполняют свои вишлисты. Как только организатор нажмёт
+              «Провести жеребьёвку», здесь появится имя коллеги, которому вы станете Тайным Сантой.
+            </p>
+            <p class="hint">
+              А пока можете дополнить свой вишлист во вкладке «Мой подарок и Санта» — это очень поможет
+              вашему будущему Санте!
+            </p>
+          </div>
+
+          <div id="sealed-envelope-box" class="card envelope-card hidden">
+            <div class="envelope-glow" aria-hidden="true">🎁</div>
+            <h2>Жеребьёвка состоялась!</h2>
+            <p>
+              Убедитесь, что никто из коллег не подглядывает в ваш экран, и нажмите кнопку ниже, чтобы
+              узнать имя вашего подопечного.
+            </p>
+            <button id="btn-reveal-recipient" class="btn btn-primary btn-lg" type="button">
+              ✨ Открыть карточку подопечного
+            </button>
+          </div>
+
+          <div id="recipient-revealed-box" class="two-pane hidden">
+            <div class="card recipient-card">
+              <div class="card-kicker">Ваш подопечный</div>
+              <div class="recipient-header">
+                <div>
+                  <h2 id="rec-name" class="recipient-name">—</h2>
+                </div>
+                <span class="santa-seal" aria-hidden="true">🎁</span>
+              </div>
+
+              <div class="wishlist-block">
+                <h3>Что хотелось бы получить</h3>
+                <p id="rec-wishlist" class="wishlist-text"></p>
+              </div>
+
+              <div class="wishlist-block anti">
+                <h3>Что точно не дарить</h3>
+                <p id="rec-antiwishlist" class="wishlist-text"></p>
+              </div>
+
+              <div class="status-tracker">
+                <h3>Статус вашего подарка</h3>
+                <p class="hint">
+                  Отметка видна вашему подопечному анонимно (без вашего имени), чтобы он знал, что о нём
+                  помнят.
+                </p>
+                <div class="status-buttons" id="santa-status-buttons">
+                  <button type="button" class="status-btn" data-status="pending">🤔 Ещё думаю</button>
+                  <button type="button" class="status-btn" data-status="preparing">🛍️ Выбираю</button>
+                  <button type="button" class="status-btn" data-status="bought">🎁 Подарок куплен</button>
+                  <button type="button" class="status-btn" data-status="delivered">🎄 Под ёлкой</button>
+                </div>
+                <div id="rec-confirmed-badge" class="alert alert-success hidden">
+                  🎉 Подопечный подтвердил, что получил ваш подарок!
+                </div>
+              </div>
+            </div>
+
+            <div class="card chat-card">
+              <div class="card-kicker">Анонимный чат с подопечным</div>
+              <h3>Спросить детали без раскрытия имени</h3>
+              <p class="hint">
+                Коллега увидит сообщение от <strong>«Ваш Тайный Санта»</strong> и сможет вам ответить.
+              </p>
+              <div id="chat-to-recipient-list" class="chat-messages" aria-live="polite"></div>
+              <form id="form-chat-to-recipient" class="chat-form">
+                <input
+                  id="input-chat-to-recipient"
+                  type="text"
+                  maxlength="500"
+                  placeholder="Например: Привет! Какой кофе любишь — зерновой или молотый?"
+                  required
+                />
+                <button type="submit" class="btn btn-primary">Отправить</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MY SANTA & MY WISHLIST -->
+        <div id="panel-santa" class="cab-panel hidden">
+          <div class="two-pane">
+            <div class="card">
+              <div class="card-kicker">Статус от вашего Тайного Санты</div>
+              <h2>Подарок для вас</h2>
+
+              <div id="my-santa-status-banner" class="santa-progress-box">
+                <div id="my-santa-status-text" class="santa-status-main">—</div>
+                <div id="my-santa-status-sub" class="hint"></div>
+              </div>
+
+              <div id="confirm-received-wrap" class="hidden">
+                <button id="btn-confirm-received" class="btn btn-gold btn-lg" type="button">
+                  🎉 Я получил(а) подарок!
+                </button>
+              </div>
+              <div id="received-done-badge" class="alert alert-success hidden">
+                ✅ Вы отметили получение подарка. С наступающим Новым годом!
+              </div>
+
+              <hr class="divider" />
+
+              <h3>Ваш вишлист и пожелания</h3>
+              <p class="hint">Можете дополнять в любой момент — ваш Санта сразу увидит изменения.</p>
+              <form id="my-wishlist-form" class="form-fields">
+                <div class="field">
+                  <label for="me-wishlist">Что хотелось бы получить</label>
+                  <textarea id="me-wishlist" rows="3" maxlength="1000"></textarea>
+                </div>
+                <div class="field">
+                  <label for="me-antiwishlist">Что точно не дарить</label>
+                  <textarea id="me-antiwishlist" rows="2" maxlength="600"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Сохранить пожелания</button>
+              </form>
+            </div>
+
+            <div class="card chat-card">
+              <div class="card-kicker">Анонимный чат с вашим Сантой</div>
+              <h3>Сообщения от вашего Тайного Санты</h3>
+              <p class="hint">
+                Здесь появятся подсказки или вопросы от вашего Санты. Вы можете ответить ему прямо здесь.
+              </p>
+              <div id="chat-from-santa-list" class="chat-messages" aria-live="polite"></div>
+              <form id="form-chat-to-santa" class="chat-form">
+                <input
+                  id="input-chat-to-santa"
+                  type="text"
+                  maxlength="500"
+                  placeholder="Ответить своему Тайному Санте..."
+                  required
+                />
+                <button type="submit" class="btn btn-primary">Ответить</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PIN -->
+        <div id="panel-profile" class="cab-panel hidden">
+          <div class="card">
+            <h3>Смена личного PIN-кода</h3>
+            <form id="change-pin-form" class="form-fields">
+              <div class="field-row two-col">
+                <div class="field">
+                  <label for="pin-current">Текущий PIN-код</label>
+                  <input
+                    id="pin-current"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    required
+                  />
+                </div>
+                <div class="field">
+                  <label for="pin-new">Новый PIN-код (4–8 цифр)</label>
+                  <input
+                    id="pin-new"
+                    type="password"
+                    inputmode="numeric"
+                    pattern="[0-9]{4,8}"
+                    maxlength="8"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-secondary">Изменить PIN-код</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARTICIPANTS ROSTER -->
+      <section class="card roster-section" aria-labelledby="roster-title">
+        <div class="section-head">
+          <div>
+            <h2 id="roster-title">Коллеги в игре</h2>
+            <p class="hint">Здесь видно только кто зарегистрировался и заполнил вишлист — никаких спойлеров.</p>
+          </div>
+          <span id="roster-badge" class="chip chip-gold">0 чел.</span>
+        </div>
+        <div id="roster-grid" class="roster-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>🎄 С Новым годом, команда продаж TENET!</span>
+        <span>Автосалон «Максимум» • Санкт-Петербург, ул. Руставели, 53</span>
+      </div>
+    </footer>
+
+    <!-- ORGANIZER MODAL -->
+    <dialog id="admin-dialog" class="modal-dialog" aria-labelledby="admin-modal-title">
+      <div class="modal-surface">
+        <div class="modal-header">
+          <h2 id="admin-modal-title">🛡️ Кабинет организатора</h2>
+          <button id="btn-close-admin" class="btn-icon" type="button" aria-label="Закрыть">✕</button>
+        </div>
+
+        <!-- FIRST TIME SETUP -->
+        <form id="admin-setup-form" class="form-fields hidden">
+          <div class="alert alert-info">
+            Код организатора ещё не задан. Придумайте его сейчас — он понадобится для запуска
+            жеребьёвки, настройки бюджета и управления списком.
+          </div>
+          <div class="field">
+            <label for="admin-setup-pin">Новый код организатора (от 4 символов)</label>
+            <input id="admin-setup-pin" type="password" minlength="4" maxlength="24" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Создать код и войти</button>
+        </form>
+
+        <!-- ADMIN LOGIN -->
+        <form id="admin-login-form" class="form-fields hidden">
+          <div class="field">
+            <label for="admin-login-pin">Введите код организатора</label>
+            <input id="admin-login-pin" type="password" maxlength="24" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Войти в панель организатора</button>
+        </form>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="admin-dashboard" class="admin-dashboard hidden">
+          <div class="admin-top-bar">
+            <span id="admin-status-badge" class="status-pill">—</span>
+            <button id="btn-admin-logout" class="btn btn-ghost btn-sm" type="button">
+              Выйти из админки
+            </button>
+          </div>
+
+          <!-- DRAW CONTROL -->
+          <div class="admin-box highlight-box">
+            <h3>🎲 Жеребьёвка Тайного Санты</h3>
+            <p class="hint" id="admin-draw-hint">
+              Чтобы провести жеребьёвку честно, пары не отображаются даже организатору.
+            </p>
+            <div class="admin-draw-actions">
+              <button id="btn-run-draw" class="btn btn-primary" type="button">
+                🎅 Провести жеребьёвку!
+              </button>
+              <button id="btn-reset-draw" class="btn btn-danger hidden" type="button">
+                ↺ Сбросить жеребьёвку
+              </button>
+            </div>
+          </div>
+
+          <!-- EVENT SETTINGS -->
+          <form id="admin-settings-form" class="admin-box form-fields">
+            <h3>⚙️ Настройки события</h3>
+            <div class="field">
+              <label for="adm-title">Название</label>
+              <input id="adm-title" type="text" maxlength="100" required />
+            </div>
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="adm-budget">Бюджет подарка</label>
+                <input id="adm-budget" type="text" maxlength="60" />
+              </div>
+              <div class="field">
+                <label for="adm-date">Дата и время обмена</label>
+                <input id="adm-date" type="text" maxlength="60" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="adm-invite">Код приглашения салона (необязательно)</label>
+              <div class="inline-action">
+                <input
+                  id="adm-invite"
+                  type="text"
+                  maxlength="30"
+                  placeholder="Например: TENET53 (пусто = открыто по ссылке)"
+                />
+                <button id="btn-copy-invite-link" class="btn btn-secondary btn-sm" type="button">
+                  Копировать ссылку
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="adm-notes">Памятка для коллег</label>
+              <textarea id="adm-notes" rows="2" maxlength="500"></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold">Сохранить настройки</button>
+          </form>
+
+          <!-- EXCLUSIONS -->
+          <div class="admin-box">
+            <h3>🚫 Исключения (кто кому не выпадает)</h3>
+            <p class="hint">Например, если руководители или напарники не должны дарить друг другу.</p>
+            <form id="admin-exclusion-form" class="inline-action">
+              <select id="excl-a" aria-label="Первый участник"></select>
+              <span aria-hidden="true">↔</span>
+              <select id="excl-b" aria-label="Второй участник"></select>
+              <button type="submit" class="btn btn-secondary btn-sm">Добавить</button>
+            </form>
+            <ul id="admin-exclusions-list" class="admin-list"></ul>
+          </div>
+
+          <!-- PARTICIPANT MANAGEMENT -->
+          <div class="admin-box">
+            <h3>👥 Участники и сброс забытого PIN</h3>
+            <div id="admin-temp-pin-banner" class="alert alert-success hidden"></div>
+            <ul id="admin-participants-list" class="admin-list"></ul>
+          </div>
+
+          <!-- BACKUP / RESTORE FOR TEMPORARY HOSTING -->
+          <div class="admin-box">
+            <h3>💾 Резервная копия (для переноса между хостами)</h3>
+            <p class="hint">
+              Скачайте JSON-файл на случай перезапуска бесплатного временного хостинга.
+            </p>
+            <div class="admin-draw-actions">
+              <a href="/api/admin/backup" class="btn btn-secondary btn-sm" download>
+                ⬇️ Скачать бэкап JSON
+              </a>
+              <label class="btn btn-ghost btn-sm file-upload-btn">
+                ⬆️ Загрузить бэкап
+                <input id="input-restore-backup" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

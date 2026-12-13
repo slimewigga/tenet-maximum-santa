@@ -1,0 +1,34 @@
+name: Keep Render Alive (Auto-Ping)
+
+on:
+  schedule:
+    # Pings every 10 minutes so Render free tier does not sleep after 15 minutes of inactivity
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check APP_URL variable
+        id: check
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "APP_URL repository variable is not set yet. Skipping ping."
+            echo "Set Settings -> Secrets and variables -> Actions -> Variables -> APP_URL"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ping /api/health
+        if: steps.check.outputs.ready == 'true'
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          CLEAN_URL="${APP_URL%/}"
+          echo "Pinging ${CLEAN_URL}/api/health ..."
+          curl --fail --silent --show-error --max-time 25 "${CLEAN_URL}/api/health"
+          echo ""

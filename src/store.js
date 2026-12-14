@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { Pool } = require('pg');
 const { hashPin } = require('./crypto');
 
 const VALID_GIFT_STATUSES = ['pending', 'preparing', 'bought', 'delivered'];
@@ -21,6 +22,7 @@ function createDefaultState() {
       status: 'registration', // 'registration' | 'drawn'
       drawnAt: null,
       adminPinHash: adminPinFromEnv ? hashPin(adminPinFromEnv) : null,
+      adminSessionVersion: 1,
       sessionSecret: crypto.randomBytes(32).toString('hex')
     },
     participants: [],
@@ -82,9 +84,6 @@ function sanitizeState(raw) {
   return state;
 }
 
-/**
- * File-backed JSON store with serialized async write queue and atomic file replacement.
- */
 class SantaStore {
   /**
    * @param {string} dataDir
@@ -92,25 +91,55 @@ class SantaStore {
   constructor(dataDir) {
     this.dataDir = path.resolve(dataDir);
     this.filePath = path.join(this.dataDir, 'store.json');
+    this.databaseUrl = process.env.DATABASE_URL ? String(process.env.DATABASE_URL).trim() : '';
+    this.pool = this.databaseUrl
+      ? new Pool({
+          connectionString: this.databaseUrl,
+          ssl: { rejectUnauthorized: false }
+        })
+      : null;
+
     this.writeChain = Promise.resolve();
-    this.state = this.loadInitial();
+    this.state = this.loadInitialFromFile();
+    this.ready = this.initDatabase();
   }
 
-  loadInitial() {
+  async initDatabase() {
+    if (!this.pool) return;
+
+    await this.pool.query(`
+      CREATE TABLE IF NOT EXISTS santa_state (
+        id INTEGER PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
+    const res = await this.pool.query('SELECT payload FROM santa_state WHERE id = 1');
+    if (res.rows.length > 0 && res.rows[0].payload) {
+      const clean = sanitizeState(res.rows[0].payload);
+      this.state = clean;
+      this.persistFileSync(clean);
+    } else {
+      const initial = sanitizeState(this.state);
+      await this.persistDb(initial);
+      this.state = initial;
+    }
+  }
+
+  loadInitialFromFile() {
     fs.mkdirSync(this.dataDir, { recursive: true });
     if (!fs.existsSync(this.filePath)) {
       const fresh = createDefaultState();
-      this.persistSync(fresh);
+      this.persistFileSync(fresh);
       return fresh;
     }
 
     try {
       const rawText = fs.readFileSync(this.filePath, 'utf8');
       const parsed = JSON.parse(rawText);
-      const clean = sanitizeState(parsed);
-      return clean;
-    } catch (err) {
-      // Preserve corrupted file as backup rather than destroying it silently
+      return sanitizeState(parsed);
+    } catch {
       const backupName = `store.corrupt.${Date.now()}.json`;
       try {
         fs.copyFileSync(this.filePath, path.join(this.dataDir, backupName));
@@ -118,29 +147,35 @@ class SantaStore {
         // ignore copy error
       }
       const fresh = createDefaultState();
-      this.persistSync(fresh);
+      this.persistFileSync(fresh);
       return fresh;
     }
   }
 
-  persistSync(state) {
+  persistFileSync(state) {
     fs.mkdirSync(this.dataDir, { recursive: true });
     const tmpPath = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(state, null, 2), 'utf8');
     fs.renameSync(tmpPath, this.filePath);
   }
 
-  /**
-   * Returns current in-memory state (read-only by convention).
-   */
+  async persistDb(state) {
+    if (!this.pool) return;
+    await this.pool.query(
+      `
+      INSERT INTO santa_state (id, payload, updated_at)
+      VALUES (1, $1::jsonb, NOW())
+      ON CONFLICT (id) DO UPDATE
+      SET payload = EXCLUDED.payload, updated_at = NOW();
+      `,
+      [JSON.stringify(state)]
+    );
+  }
+
   getState() {
     return this.state;
   }
 
-  /**
-   * Returns active HMAC secret (env override takes precedence).
-   * @returns {string}
-   */
   getSessionSecret() {
     return process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16
       ? process.env.SESSION_SECRET.trim()
@@ -149,21 +184,23 @@ class SantaStore {
 
   /**
    * Executes an atomic state mutation inside the serialized write queue.
-   * Mutator receives a deep clone of current state and can return a result or throw.
    * @template T
    * @param {(draft: ReturnType<typeof createDefaultState>) => T | Promise<T>} mutator
    * @returns {Promise<T>}
    */
   update(mutator) {
     const task = this.writeChain.then(async () => {
+      if (this.ready) {
+        await this.ready;
+      }
       const draft = structuredClone(this.state);
       const result = await mutator(draft);
-      this.persistSync(draft);
+      await this.persistDb(draft);
+      this.persistFileSync(draft);
       this.state = draft;
       return result;
     });
 
-    // Keep queue alive even if one mutation rejects
     this.writeChain = task.catch(() => {});
     return task;
   }
